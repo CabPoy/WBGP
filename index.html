@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WB Operations Hub (Demo)</title>
+  <style>
+    :root {
+      --wb-blue-900: #003366;
+      --wb-blue-800: #003d73;
+      --wb-blue-700: #005EB8;
+      --wb-blue-600: #006fca;
+      --wb-blue-500: #0072CE;
+      --wb-blue-400: #0a84ff;
+      --wb-blue-300: #00A7E1;
+      --wb-gray-900: #1f2937;
+      --wb-gray-700: #374151;
+      --wb-gray-500: #6b7280;
+      --wb-gray-300: #d1d5db;
+      --wb-gray-200: #e5e7eb;
+      --wb-gray-100: #f3f4f6;
+      --wb-success: #14835e;
+      --wb-warning: #b58100;
+      --wb-danger: #b91c1c;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--wb-gray-100);
+      color: var(--wb-gray-900);
+    }
+
+    /* Header / Branding */
+    .app-header {
+      background: linear-gradient(90deg, var(--wb-blue-900), var(--wb-blue-700));
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-md);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-logo {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 30% 30%, #fff 0 24%, transparent 25%),
+                  radial-gradient(circle at 70% 60%, #fff 0 24%, transparent 25%),
+                  var(--wb-blue-300);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+    }
+    .brand-title {
+      font-size: 1.05rem;
+    }
+    .user-box {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.95rem;
+    }
+    .role-pill {
+      padding: 2px 8px; background: rgba(255,255,255,0.15);
+      border-radius: 999px; font-size: 0.8rem;
+    }
+    .logout-btn {
+      border: none; background: #fff; color: var(--wb-blue-900);
+      padding: 8px 12px; border-radius: 8px; cursor: pointer;
+      font-weight: 600; box-shadow: var(--shadow-sm);
+    }
+
+    /* Layout */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 62px);
+    }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--wb-gray-200);
+      padding: 14px 10px;
+      position: sticky; top: 62px; height: calc(100vh - 62px);
+      overflow-y: auto;
+    }
+    .content {
+      padding: 18px;
+    }
+
+    /* Nav */
+    .nav-group-title {
+      font-size: 0.8rem; color: var(--wb-gray-500);
+      margin: 14px 8px 6px; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .nav-item { list-style: none; }
+    .nav-link {
+      display: block; padding: 10px 12px; border-radius: 8px; color: var(--wb-gray-900);
+      text-decoration: none; font-weight: 600; margin: 4px 6px; border: 1px solid transparent;
+    }
+    .nav-link:hover { background: var(--wb-gray-100); }
+    .nav-link.active { background: #eef6ff; border-color: #cbe5ff; color: var(--wb-blue-900); }
+
+    /* Cards / Panels */
+    .card {
+      background: #fff; border: 1px solid var(--wb-gray-200);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      padding: 14px; margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .btn-primary { background: var(--wb-blue-700); color: #fff; }
+    .btn-primary:hover { background: var(--wb-blue-600); }
+    .btn-ghost { background: transparent; color: var(--wb-blue-700); border: 1px solid var(--wb-blue-300); }
+    .btn-danger { background: var(--wb-danger); color: #fff; }
+    .btn-success { background: var(--wb-success); color: #fff; }
+    .btn-warning { background: var(--wb-warning); color: #fff; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; font-weight: 600; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-weight: 700; font-size: 0.9rem; color: var(--wb-gray-700); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 10px 12px; border: 1px solid var(--wb-gray-300); border-radius: 8px; font-size: 0.95rem;
+      background: #fff;
+    }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--wb-gray-200); vertical-align: top; }
+    th { font-size: 0.85rem; color: var(--wb-gray-700); text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:hover td { background: #fafcff; }
+
+    /* Badges */
+    .badge { padding: 4px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; display: inline-block; }
+    .badge-open { background: #eef6ff; color: var(--wb-blue-900); border: 1px solid #cbe5ff; }
+    .badge-progress { background: #fff7e6; color: #8a5a00; border: 1px solid #ffe6b3; }
+    .badge-done { background: #ebfff7; color: #0e6b4a; border: 1px solid #c9f5e5; }
+
+    /* Login */
+    .login-wrap { max-width: 980px; margin: 60px auto; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; padding: 0 12px; }
+    .login-hero { background: linear-gradient(135deg, var(--wb-blue-900), var(--wb-blue-700)); border-radius: 16px; color: #fff; padding: 26px; box-shadow: var(--shadow-md); }
+    .login-hero h1 { margin-top: 0; }
+    .login-form { background: #fff; border: 1px solid var(--wb-gray-200); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); }
+    .demo-logins { display: grid; gap: 8px; margin-top: 10px; }
+    .demo-logins button { width: 100%; justify-content: flex-start; gap: 8px; }
+
+    /* Grid summaries */
+    .summary-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    .summary-card { grid-column: span 3; background: #fff; border: 1px solid var(--wb-gray-200); border-radius: 12px; padding: 12px; box-shadow: var(--shadow-sm); }
+    .summary-card h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--wb-gray-700); }
+    .summary-card .count { font-size: 1.6rem; font-weight: 800; color: var(--wb-blue-900); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--wb-gray-300); background: #fff; cursor: pointer; font-weight: 700; }
+    .tab.active { background: #eef6ff; border-color: #cbe5ff; color: var(--wb-blue-900); }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #111827; color: #fff; padding: 10px 12px; border-radius: 10px; box-shadow: var(--shadow-md); opacity: 0; transform: translateY(10px); transition: all 180ms ease; z-index: 50; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* MFA Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal { width: 96%; max-width: 420px; background: #fff; border-radius: 12px; padding: 16px; box-shadow: var(--shadow-md); }
+    .modal h3 { margin: 0 0 8px; }
+
+    @media (max-width: 980px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; top: 0; height: auto; border-right: none; border-bottom: 1px solid var(--wb-gray-200); }
+      .login-wrap { grid-template-columns: 1fr; }
+      .summary-card { grid-column: span 6; }
+      .col-6 { grid-column: span 12; }
+      .col-4 { grid-column: span 12; }
+      .col-3 { grid-column: span 6; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- MFA Modal -->
+  <div id="mfaModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Multi‑Factor Authentication</h3>
+      <p style="margin:6px 0 12px; color: var(--wb-gray-700);">Enter your 6‑digit code to continue. Use 000000 for demo.</p>
+      <div class="form-group">
+        <label for="mfaCode">MFA Code</label>
+        <input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+      </div>
+      <div class="form-actions">
+        <button id="mfaCancel" class="btn btn-ghost">Cancel</button>
+        <button id="mfaVerify" class="btn btn-primary">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ---- Utilities ----
+    function uuid(prefix = 'id') {
+      const rnd = Math.random().toString(36).slice(2, 10);
+      const ts = Date.now().toString(36);
+      return `${prefix}_${ts}_${rnd}`;
+    }
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+    function plusDaysStr(n) {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    function formatDateHuman(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    function showToast(message, kind = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.style.background = kind === 'error' ? '#991b1b' : (kind === 'success' ? '#065f46' : '#111827');
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function isOverlap(aStart, aEnd, bStart, bEnd) {
+      return aStart < bEnd && bStart < aEnd;
+    }
+    function normalizeTimeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+    function isDateInRange(dateIso, startIso, endIso) {
+      const d = new Date(dateIso);
+      const s = new Date(startIso);
+      const e = new Date(endIso);
+      s.setHours(0,0,0,0); e.setHours(23,59,59,999);
+      return d >= s && d <= e;
+    }
+
+    // ---- Storage ----
+    const STORAGE_KEY = 'wb_ops_demo_state_v1';
+    const SESSION_KEY = 'wb_ops_demo_session';
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function getSession() {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+    function setSession(session) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    // ---- Seeding ----
+    function seedIfEmpty() {
+      const exists = loadState();
+      if (exists) return exists;
+
+      const acsSayeed = { id: 'acs_sayeed', name: 'Sayeed Kabir Poya', email: 'cabir.poya@gmail.com', backupAcsId: 'acs_fatima', leaveRanges: [] };
+      const acsFatima = { id: 'acs_fatima', name: 'Fatima Rahimi', email: 'fatima.rahimi@worldbank.org', backupAcsId: 'acs_sayeed', leaveRanges: [] };
+      const acsAhmad  = { id: 'acs_ahmad',  name: 'Ahmad Wali',        email: 'ahmad.wali@worldbank.org', backupAcsId: 'acs_fatima', leaveRanges: [] };
+
+      const userMember  = { id: 'u_member',  name: 'Mission Member', email: 'afg-missions@worldbank.org', password: '123456', role: 'member', acsId: 'acs_sayeed' };
+      const userManager = { id: 'u_manager', name: 'Karthika Tadhakrishnan', email: 'karthika.tadhakrishnan@worldbank.org', password: '123456', role: 'manager' };
+      const userAcs     = { id: 'u_acs_sayeed', name: 'Sayeed Kabir Poya', email: 'cabir.poya@gmail.com', password: '123456', role: 'acs', acsId: 'acs_sayeed' };
+
+      const missions = [
+        { id: uuid('msn'), title: 'Education Sector Review – Kabul', country: 'Afghanistan', startDate: '2025-01-14', endDate: '2025-01-23', status: 'Completed', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Health Systems Strengthening – Herat', country: 'Afghanistan', startDate: '2025-02-08', endDate: '2025-02-17', status: 'Completed', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Digital Gov Workshop – Kabul', country: 'Afghanistan', startDate: '2025-03-03', endDate: '2025-03-06', status: 'Completed', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Agriculture Resilience – Balkh', country: 'Afghanistan', startDate: '2025-04-11', endDate: '2025-04-20', status: 'Completed', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Private Sector Strategy – Kabul', country: 'Afghanistan', startDate: '2025-05-09', endDate: '2025-05-15', status: 'Completed', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Social Protection Mission – Kunduz', country: 'Afghanistan', startDate: '2025-07-01', endDate: '2025-07-10', status: 'Planned', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Climate Adaptation – Nangarhar', country: 'Afghanistan', startDate: '2025-09-12', endDate: '2025-09-22', status: 'Planned', team: ['u_member'] },
+        { id: uuid('msn'), title: 'Public Finance Dialogue – Kabul', country: 'Afghanistan', startDate: '2025-11-04', endDate: '2025-11-08', status: 'Planned', team: ['u_member'] }
+      ];
+
+      const initialRequest = {
+        id: uuid('req'), type: 'Transportation', createdAt: new Date().toISOString(),
+        createdBy: 'u_member', missionId: null,
+        assignedAcsId: 'acs_sayeed', backupAcsId: 'acs_fatima', status: 'Open',
+        neededBy: plusDaysStr(3),
+        payload: { from: 'Kabul HQ', to: 'Airport', passengers: 1, notes: 'Pick-up at 07:30' }
+      };
+
+      const state = {
+        users: [userMember, userManager, userAcs],
+        acsDirectory: [acsSayeed, acsFatima, acsAhmad],
+        missions,
+        requests: [initialRequest],
+        version: 1
+      };
+      saveState(state);
+      return state;
+    }
+
+    // ---- Auth ----
+    let pendingMfaUser = null;
+
+    function findUserByEmail(email) {
+      const state = seedIfEmpty();
+      return state.users.find(u => u.email.toLowerCase() === String(email || '').toLowerCase());
+    }
+    function signIn(email, password) {
+      const state = seedIfEmpty();
+      const user = findUserByEmail(email);
+      if (!user || user.password !== password) {
+        showToast('Invalid credentials', 'error');
+        return;
+      }
+      if (user.role === 'manager') {
+        pendingMfaUser = user;
+        openMfa();
+        return;
+      }
+      setSession({ userId: user.id, ts: Date.now() });
+      renderApp();
+      showToast('Signed in');
+    }
+    function signOut() {
+      clearSession();
+      renderApp();
+    }
+
+    function openMfa() {
+      document.getElementById('mfaModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('mfaCode').focus(), 50);
+    }
+    function closeMfa() {
+      document.getElementById('mfaModal').style.display = 'none';
+      document.getElementById('mfaCode').value = '';
+      pendingMfaUser = null;
+    }
+    function verifyMfa() {
+      const code = document.getElementById('mfaCode').value.trim();
+      if (code !== '000000') { showToast('Invalid MFA code', 'error'); return; }
+      if (!pendingMfaUser) return;
+      setSession({ userId: pendingMfaUser.id, ts: Date.now() });
+      closeMfa();
+      renderApp();
+      showToast('MFA passed');
+    }
+
+    function getCurrentUser() {
+      const session = getSession();
+      if (!session) return null;
+      const state = seedIfEmpty();
+      return state.users.find(u => u.id === session.userId) || null;
+    }
+
+    // ---- Access Control ----
+    function canViewRequest(req, currentUser, state) {
+      if (!currentUser) return false;
+      const isCreator = req.createdBy === currentUser.id;
+      const isAssignedAcs = currentUser.role === 'acs' && currentUser.acsId === req.assignedAcsId;
+      const isBackupAcs = currentUser.role === 'acs' && currentUser.acsId === req.backupAcsId;
+      // STRICT: Only creator, assigned ACS, or backup ACS. Manager cannot see individual requests by design.
+      return isCreator || isAssignedAcs || isBackupAcs;
+    }
+
+    // ---- Request Creation / Update ----
+    function createRequest(input) {
+      const state = seedIfEmpty();
+      const current = getCurrentUser();
+      if (!current) { showToast('Please sign in', 'error'); return; }
+
+      const assignedAcsId = current.acsId || state.acsDirectory[0]?.id || null;
+      const assignedAcs = state.acsDirectory.find(a => a.id === assignedAcsId) || null;
+      const backupAcsId = assignedAcs?.backupAcsId || null;
+
+      const req = {
+        id: uuid('req'),
+        type: input.type,
+        createdAt: new Date().toISOString(),
+        createdBy: current.id,
+        missionId: input.missionId || null,
+        assignedAcsId,
+        backupAcsId,
+        status: 'Open',
+        neededBy: input.neededBy || plusDaysStr(3),
+        payload: input.payload || {}
+      };
+
+      state.requests.unshift(req);
+      saveState(state);
+      showToast(`${input.type} request submitted`, 'success');
+      return req;
+    }
+
+    function updateRequestStatus(reqId, newStatus) {
+      const state = seedIfEmpty();
+      const idx = state.requests.findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      state.requests[idx].status = newStatus;
+      saveState(state);
+      renderRoute();
+      showToast('Status updated', 'success');
+    }
+
+    // ---- Conference Room Booking ----
+    const ROOMS = [
+      { id: 'Salaam-1', name: 'Salaam 1', capacity: 16 },
+      { id: 'Salaam-2', name: 'Salaam 2', capacity: 12 },
+      { id: 'Kabul-Boardroom', name: 'Kabul Boardroom', capacity: 20 },
+      { id: 'Amu-Darya', name: 'Amu Darya', capacity: 10 },
+      { id: 'Herat', name: 'Herat', capacity: 8 }
+    ];
+
+    function listBookings() {
+      const state = seedIfEmpty();
+      return state.requests.filter(r => r.type === 'ConferenceRoom');
+    }
+    function hasRoomConflict(roomId, dateIso, startTime, endTime, excludeReqId = null) {
+      const bookings = listBookings().filter(b => b.payload.roomId === roomId && b.payload.date === dateIso && b.id !== excludeReqId);
+      const start = normalizeTimeToMinutes(startTime);
+      const end = normalizeTimeToMinutes(endTime);
+      return bookings.some(b => {
+        const bs = normalizeTimeToMinutes(b.payload.startTime);
+        const be = normalizeTimeToMinutes(b.payload.endTime);
+        return isOverlap(start, end, bs, be);
+      });
+    }
+
+    // ---- Missions Summary ----
+    function groupMissionsByMonth(year) {
+      const state = seedIfEmpty();
+      const map = new Map();
+      for (let m = 0; m < 12; m++) map.set(m, []);
+      state.missions.forEach(msn => {
+        const d = new Date(msn.startDate);
+        if (d.getFullYear() !== year) return;
+        map.get(d.getMonth()).push(msn);
+      });
+      return map; // monthIndex -> missions[]
+    }
+
+    // ---- ACS Directory & Leave ----
+    function getAcsDirectory() {
+      return seedIfEmpty().acsDirectory;
+    }
+    function findAcsById(id) {
+      const state = seedIfEmpty();
+      return state.acsDirectory.find(a => a.id === id) || null;
+    }
+    function setAcsLeave(acsId, startIso, endIso) {
+      const state = seedIfEmpty();
+      const acs = state.acsDirectory.find(a => a.id === acsId);
+      if (!acs) { showToast('ACS not found', 'error'); return; }
+      acs.leaveRanges.push({ startDate: startIso, endDate: endIso });
+      saveState(state);
+      showToast('Leave added', 'success');
+    }
+    function setAcsBackup(acsId, backupAcsId) {
+      if (acsId === backupAcsId) { showToast('Backup cannot be the same ACS', 'error'); return; }
+      const state = seedIfEmpty();
+      const acs = state.acsDirectory.find(a => a.id === acsId);
+      if (!acs) { showToast('ACS not found', 'error'); return; }
+      acs.backupAcsId = backupAcsId;
+      saveState(state);
+      showToast('Backup updated', 'success');
+    }
+    function isAcsOnLeaveToday(acs) {
+      const t = todayStr();
+      return (acs.leaveRanges || []).some(r => isDateInRange(t, r.startDate, r.endDate));
+      }
+
+    // ---- Rendering ----
+    function renderApp() {
+      const user = getCurrentUser();
+      if (!user) { renderLogin(); return; }
+      renderShell(user);
+      renderRoute();
+    }
+
+    function renderLogin() {
+      const el = document.getElementById('app');
+      el.innerHTML = `
+        <div class="login-wrap">
+          <div class="login-hero">
+            <div class="brand" style="margin-bottom: 12px;">
+              <div class="brand-logo"></div>
+              <div class="brand-title">The World Bank • Operations Hub</div>
+            </div>
+            <h1>Country Office Services</h1>
+            <p style="opacity:0.9; line-height:1.45; max-width: 44ch;">
+              Quick requests for Transportation, Accommodation, Food, IT, Stationery and more — with strict ACS visibility, conference room booking, and Manager mission summaries.
+            </p>
+            <div class="card" style="background: rgba(255,255,255,0.12); color:#fff; border-color: rgba(255,255,255,0.2);">
+              <h3 style="color:#fff;">Demo Logins</h3>
+              <div class="demo-logins">
+                <button class="btn btn-ghost" data-demo="member">👤 Mission Member — afg-missions@worldbank.org</button>
+                <button class="btn btn-ghost" data-demo="manager">🧑‍💼 Manager (MFA: 000000) — karthika.tadhakrishnan@worldbank.org</button>
+                <button class="btn btn-ghost" data-demo="acs">📬 ACS — cabir.poya@gmail.com</button>
+              </div>
+            </div>
+          </div>
+          <div class="login-form">
+            <h2 style="margin-top:0;">Sign in</h2>
+            <div class="form-grid">
+              <div class="col-12 form-group">
+                <label for="loginEmail">Email</label>
+                <input id="loginEmail" type="email" placeholder="you@worldbank.org" />
+              </div>
+              <div class="col-12 form-group">
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" type="password" placeholder="••••••" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="btnSignIn" class="btn btn-primary">Sign in</button>
+              <button id="btnFillMember" class="btn btn-ghost">Fill Member</button>
+              <button id="btnFillManager" class="btn btn-ghost">Fill Manager</button>
+              <button id="btnFillAcs" class="btn btn-ghost">Fill ACS</button>
+            </div>
+            <p style="margin-top:10px; color: var(--wb-gray-500); font-size: 0.9rem;">Passwords are 123456 for all demo users.</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnSignIn').onclick = () => {
+        const email = document.getElementById('loginEmail').value.trim();
+        const pwd = document.getElementById('loginPassword').value;
+        signIn(email, pwd);
+      };
+      document.getElementById('btnFillMember').onclick = () => {
+        document.getElementById('loginEmail').value = 'afg-missions@worldbank.org';
+        document.getElementById('loginPassword').value = '123456';
+      };
+      document.getElementById('btnFillManager').onclick = () => {
+        document.getElementById('loginEmail').value = 'karthika.tadhakrishnan@worldbank.org';
+        document.getElementById('loginPassword').value = '123456';
+      };
+      document.getElementById('btnFillAcs').onclick = () => {
+        document.getElementById('loginEmail').value = 'cabir.poya@gmail.com';
+        document.getElementById('loginPassword').value = '123456';
+      };
+
+      document.querySelectorAll('.demo-logins button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const which = btn.getAttribute('data-demo');
+          if (which === 'member') signIn('afg-missions@worldbank.org', '123456');
+          if (which === 'manager') signIn('karthika.tadhakrishnan@worldbank.org', '123456');
+          if (which === 'acs') signIn('cabir.poya@gmail.com', '123456');
+        });
+      });
+
+      // MFA modal buttons
+      document.getElementById('mfaCancel').onclick = closeMfa;
+      document.getElementById('mfaVerify').onclick = verifyMfa;
+      document.getElementById('mfaCode').onkeydown = (e) => { if (e.key === 'Enter') verifyMfa(); };
+    }
+
+    function renderShell(user) {
+      const el = document.getElementById('app');
+      el.innerHTML = `
+        <header class="app-header">
+          <div class="brand">
+            <div class="brand-logo"></div>
+            <div class="brand-title">The World Bank • Operations Hub</div>
+          </div>
+          <div class="user-box">
+            <span>${user.name || user.email}</span>
+            <span class="role-pill">${user.role.toUpperCase()}</span>
+            <button class="logout-btn" id="btnLogout">Sign out</button>
+          </div>
+        </header>
+        <div class="app-layout">
+          <aside class="sidebar">
+            ${renderSidebarLinks(user)}
+          </aside>
+          <main class="content">
+            <div id="routeView"></div>
+          </main>
+        </div>
+      `;
+      document.getElementById('btnLogout').onclick = signOut;
+      document.querySelectorAll('.nav-link').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const href = a.getAttribute('href');
+          window.location.hash = href;
+        });
+      });
+    }
+
+    function renderSidebarLinks(user) {
+      const links = [];
+      if (user.role === 'member') {
+        links.push({ href: '#/quick', label: 'Quick Request' });
+        links.push({ href: '#/my-requests', label: 'My Requests' });
+        links.push({ href: '#/rooms', label: 'Conference Rooms' });
+      }
+      if (user.role === 'acs') {
+        links.push({ href: '#/queue', label: 'My Queue' });
+        links.push({ href: '#/rooms', label: 'Conference Rooms' });
+      }
+      if (user.role === 'manager') {
+        links.push({ href: '#/missions', label: 'Mission Summaries' });
+        links.push({ href: '#/acs-directory', label: 'ACS Directory' });
+      }
+
+      const currentHash = window.location.hash || links[0]?.href || '#/';
+      return `
+        <div class="nav-group">
+          <div class="nav-group-title">Navigation</div>
+          <ul style="padding:0; margin:0;">
+            ${links.map(l => `<li class="nav-item"><a class="nav-link ${currentHash === l.href ? 'active' : ''}" href="${l.href}">${l.label}</a></li>`).join('')}
+          </ul>
+        </div>
+        ${user.role === 'manager' ? `
+          <div class="card" style="margin:10px;">
+            <h3>Admin Mode</h3>
+            <p style="margin:6px 0 10px; color: var(--wb-gray-700);">Manager-only tools for ACS coverage and leave.</p>
+            <a class="btn btn-ghost" href="#/acs-directory">Open ACS Directory</a>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderRoute() {
+      const user = getCurrentUser();
+      const el = document.getElementById('routeView');
+      const hash = window.location.hash || '';
+      const defaultRoute = user.role === 'member' ? '#/quick' : (user.role === 'acs' ? '#/queue' : '#/missions');
+      const route = hash && hash.startsWith('#/') ? hash : defaultRoute;
+
+      // Update active link styles
+      document.querySelectorAll('.nav-link').forEach(a => {
+        if (a.getAttribute('href') === route) a.classList.add('active'); else a.classList.remove('active');
+      });
+
+      if (user.role === 'member') {
+        if (route === '#/quick') { el.innerHTML = renderQuickFormPage(); bindQuickFormHandlers(); return; }
+        if (route === '#/my-requests') { el.innerHTML = renderMyRequestsPage(); bindMyRequestsHandlers(); return; }
+        if (route === '#/rooms') { el.innerHTML = renderRoomsPage(); bindRoomsHandlers(); return; }
+      }
+      if (user.role === 'acs') {
+        if (route === '#/queue') { el.innerHTML = renderAcsQueuePage(); bindAcsQueueHandlers(); return; }
+        if (route === '#/rooms') { el.innerHTML = renderRoomsPage(); bindRoomsHandlers(); return; }
+      }
+      if (user.role === 'manager') {
+        if (route === '#/missions') { el.innerHTML = renderMissionsPage(); bindMissionsHandlers(); return; }
+        if (route === '#/acs-directory') { el.innerHTML = renderAcsDirectoryPage(true); bindAcsDirectoryHandlers(); return; }
+      }
+
+      // Fallback
+      window.location.hash = defaultRoute;
+    }
+
+    // ---- Member: Quick Request ----
+    const SERVICE_TYPES = ['Transportation','Accommodation','Food','IT','Stationery'];
+    function renderQuickFormPage() {
+      const requiredByDefault = plusDaysStr(3);
+      const tabs = SERVICE_TYPES.map((t, i) => `<button class="tab ${i===0?'active':''}" data-service="${t}">${t}</button>`).join('');
+      return `
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>Quick Service Request</h3>
+          <div class="tabs" id="serviceTabs">${tabs}</div>
+          <form id="quickForm">
+            <div class="form-grid">
+              <div class="col-4 form-group">
+                <label>Service Type</label>
+                <select id="serviceType">${SERVICE_TYPES.map(t => `<option value="${t}">${t}</option>`).join('')}</select>
+              </div>
+              <div class="col-4 form-group">
+                <label>Needed By</label>
+                <input id="neededBy" type="date" value="${requiredByDefault}" />
+                <small style="color: var(--wb-gray-500);">Defaults to 3 days from now</small>
+              </div>
+              <div class="col-4 form-group">
+                <label>Mission (optional)</label>
+                <select id="missionSelect"><option value="">— None —</option>${seedIfEmpty().missions.map(m => `<option value="${m.id}">${m.title}</option>`).join('')}</select>
+              </div>
+
+              <div class="col-12"><hr style="border:none; border-top:1px solid var(--wb-gray-200); margin: 2px 0 10px;"></div>
+
+              <div id="dynamicFields" class="col-12">
+                ${renderServiceFields('Transportation')}
+              </div>
+
+              <div class="col-12 form-actions">
+                <button type="button" id="btnSubmitQuick" class="btn btn-primary">Submit Request</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>My Recent Requests</h3>
+          ${renderMyRequestsTable()}
+        </div>
+      `;
+    }
+
+    function renderServiceFields(kind) {
+      if (kind === 'Transportation') {
+        return `
+          <div class="form-grid">
+            <div class="col-4 form-group"><label>From</label><input id="f_from" placeholder="Kabul HQ" /></div>
+            <div class="col-4 form-group"><label>To</label><input id="f_to" placeholder="Airport" /></div>
+            <div class="col-4 form-group"><label>Passengers</label><input id="f_passengers" type="number" min="1" value="1" /></div>
+            <div class="col-12 form-group"><label>Notes</label><textarea id="f_notes" rows="2" placeholder="Any details..."></textarea></div>
+          </div>
+        `;
+      }
+      if (kind === 'Accommodation') {
+        return `
+          <div class="form-grid">
+            <div class="col-4 form-group"><label>City</label><input id="f_city" placeholder="Kabul" /></div>
+            <div class="col-4 form-group"><label>Check‑in</label><input id="f_checkin" type="date" value="${plusDaysStr(3)}" /></div>
+            <div class="col-4 form-group"><label>Check‑out</label><input id="f_checkout" type="date" value="${plusDaysStr(5)}" /></div>
+            <div class="col-12 form-group"><label>Notes</label><textarea id="f_notes" rows="2" placeholder="Preferred hotel, etc."></textarea></div>
+          </div>
+        `;
+      }
+      if (kind === 'Food') {
+        return `
+          <div class="form-grid">
+            <div class="col-4 form-group"><label>Event Date</label><input id="f_event_date" type="date" value="${plusDaysStr(3)}" /></div>
+            <div class="col-4 form-group"><label>Headcount</label><input id="f_headcount" type="number" min="1" value="10" /></div>
+            <div class="col-4 form-group"><label>Dietary Notes</label><input id="f_diet" placeholder="Vegetarian options" /></div>
+            <div class="col-12 form-group"><label>Menu/Notes</label><textarea id="f_notes" rows="2" placeholder="Buffet, tea/coffee, etc."></textarea></div>
+          </div>
+        `;
+      }
+      if (kind === 'IT') {
+        return `
+          <div class="form-grid">
+            <div class="col-6 form-group"><label>Device/Service</label><input id="f_device" placeholder="Laptop, projector, VPN access..." /></div>
+            <div class="col-6 form-group"><label>Urgency</label>
+              <select id="f_urgency">
+                <option>Low</option><option>Normal</option><option>High</option>
+              </select>
+            </div>
+            <div class="col-12 form-group"><label>Description</label><textarea id="f_notes" rows="2" placeholder="Issue or request details..."></textarea></div>
+          </div>
+        `;
+      }
+      if (kind === 'Stationery') {
+        return `
+          <div class="form-grid">
+            <div class="col-12 form-group"><label>Items Needed</label><textarea id="f_items" rows="3" placeholder="Notebooks x10, Pens x20, Markers..."></textarea></div>
+            <div class="col-12 form-group"><label>Notes</label><textarea id="f_notes" rows="2" placeholder="Brand preferences, delivery location..."></textarea></div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function bindQuickFormHandlers() {
+      const tabs = document.querySelectorAll('#serviceTabs .tab');
+      const select = document.getElementById('serviceType');
+      const dynamic = document.getElementById('dynamicFields');
+
+      tabs.forEach(t => t.addEventListener('click', () => {
+        tabs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        const kind = t.getAttribute('data-service');
+        select.value = kind;
+        dynamic.innerHTML = renderServiceFields(kind);
+      }));
+
+      select.addEventListener('change', () => {
+        dynamic.innerHTML = renderServiceFields(select.value);
+      });
+
+      document.getElementById('btnSubmitQuick').onclick = () => {
+        const kind = select.value;
+        const neededBy = document.getElementById('neededBy').value || plusDaysStr(3);
+        const missionId = document.getElementById('missionSelect').value || null;
+        const payload = {};
+        if (kind === 'Transportation') {
+          payload.from = document.getElementById('f_from').value.trim();
+          payload.to = document.getElementById('f_to').value.trim();
+          payload.passengers = Number(document.getElementById('f_passengers').value || 1);
+          payload.notes = document.getElementById('f_notes').value.trim();
+        }
+        if (kind === 'Accommodation') {
+          payload.city = document.getElementById('f_city').value.trim();
+          payload.checkin = document.getElementById('f_checkin').value;
+          payload.checkout = document.getElementById('f_checkout').value;
+          payload.notes = document.getElementById('f_notes').value.trim();
+        }
+        if (kind === 'Food') {
+          payload.eventDate = document.getElementById('f_event_date').value;
+          payload.headcount = Number(document.getElementById('f_headcount').value || 1);
+          payload.diet = document.getElementById('f_diet').value.trim();
+          payload.notes = document.getElementById('f_notes').value.trim();
+        }
+        if (kind === 'IT') {
+          payload.device = document.getElementById('f_device').value.trim();
+          payload.urgency = document.getElementById('f_urgency').value;
+          payload.notes = document.getElementById('f_notes').value.trim();
+        }
+        if (kind === 'Stationery') {
+          payload.items = document.getElementById('f_items').value.trim();
+          payload.notes = document.getElementById('f_notes').value.trim();
+        }
+
+        createRequest({ type: kind, neededBy, missionId, payload });
+        // re-render list
+        const listCard = document.querySelector('.card + .card');
+        if (listCard) listCard.innerHTML = `<h3>My Recent Requests</h3>${renderMyRequestsTable()}`;
+      };
+    }
+
+    function renderMyRequestsTable() {
+      const state = seedIfEmpty();
+      const user = getCurrentUser();
+      const my = state.requests.filter(r => r.createdBy === user.id).slice(0, 12);
+      if (my.length === 0) return `<p style="color: var(--wb-gray-700);">No requests yet.</p>`;
+      return `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Type</th><th>Needed By</th><th>Status</th><th>Assigned ACS</th><th>Backup</th><th>Submitted</th>
+            </tr></thead>
+            <tbody>
+              ${my.map(r => {
+                const acs = findAcsById(r.assignedAcsId);
+                const bak = findAcsById(r.backupAcsId);
+                return `<tr>
+                  <td>${r.id.slice(-6)}</td>
+                  <td>${r.type}</td>
+                  <td>${formatDateHuman(r.neededBy)}</td>
+                  <td>${renderStatusBadge(r.status)}</td>
+                  <td>${acs?.name || '—'}</td>
+                  <td>${bak?.name || '—'}</td>
+                  <td>${formatDateHuman(r.createdAt.slice(0,10))}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderStatusBadge(status) {
+      const cls = status === 'Open' ? 'badge-open' : (status === 'In Progress' ? 'badge-progress' : 'badge-done');
+      return `<span class="badge ${cls}">${status}</span>`;
+    }
+
+    function renderMyRequestsPage() {
+      return `
+        <div class="card">
+          <h3>My Requests</h3>
+          ${renderMyRequestsTable()}
+        </div>
+      `;
+    }
+    function bindMyRequestsHandlers() {}
+
+    // ---- ACS: My Queue ----
+    function renderAcsQueuePage() {
+      const state = seedIfEmpty();
+      const user = getCurrentUser();
+      const mine = state.requests.filter(r => canViewRequest(r, user, state));
+      const assigned = mine.filter(r => user.acsId === r.assignedAcsId);
+      const backups = mine.filter(r => user.acsId === r.backupAcsId);
+      return `
+        <div class="card">
+          <h3>Assigned to Me</h3>
+          ${renderQueueTable(assigned, true)}
+        </div>
+        <div class="card">
+          <h3>I'm Backup For</h3>
+          ${renderQueueTable(backups, false)}
+        </div>
+      `;
+    }
+    function renderQueueTable(list, canUpdate) {
+      if (list.length === 0) return `<p style="color: var(--wb-gray-700);">No items.</p>`;
+      return `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Type</th><th>Needed By</th><th>Creator</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody>
+              ${list.map(r => {
+                const creator = seedIfEmpty().users.find(u => u.id === r.createdBy);
+                return `<tr>
+                  <td>${r.id.slice(-6)}</td>
+                  <td>${r.type}</td>
+                  <td>${formatDateHuman(r.neededBy)}</td>
+                  <td>${creator?.name || creator?.email || '—'}</td>
+                  <td>${renderStatusBadge(r.status)}</td>
+                  <td>
+                    ${canUpdate ? `
+                      <button class="btn btn-sm" data-action="set" data-id="${r.id}" data-status="Open">Open</button>
+                      <button class="btn btn-sm btn-warning" data-action="set" data-id="${r.id}" data-status="In Progress">In Progress</button>
+                      <button class="btn btn-sm btn-success" data-action="set" data-id="${r.id}" data-status="Done">Done</button>
+                    ` : '<span style="color: var(--wb-gray-500);">—</span>'}
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function bindAcsQueueHandlers() {
+      document.querySelectorAll('button[data-action="set"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const st = btn.getAttribute('data-status');
+          updateRequestStatus(id, st);
+        });
+      });
+    }
+
+    // ---- Conference Rooms ----
+    function renderRoomsPage() {
+      const options = ROOMS.map(r => `<option value="${r.id}">${r.name} (cap ${r.capacity})</option>`).join('');
+      return `
+        <div class="card">
+          <h3>Book a Conference Room</h3>
+          <div class="form-grid">
+            <div class="col-3 form-group"><label>Room</label><select id="roomId">${options}</select></div>
+            <div class="col-3 form-group"><label>Date</label><input id="roomDate" type="date" value="${plusDaysStr(1)}" /></div>
+            <div class="col-3 form-group"><label>Start</label><input id="startTime" type="time" value="09:00" /></div>
+            <div class="col-3 form-group"><label>End</label><input id="endTime" type="time" value="10:00" /></div>
+            <div class="col-12 form-group"><label>Purpose</label><input id="roomPurpose" placeholder="Meeting purpose" /></div>
+            <div class="col-12 form-actions">
+              <button id="btnBookRoom" class="btn btn-primary">Book Room</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>My Room Bookings</h3>
+          ${renderRoomBookingsTable()}
+        </div>
+      `;
+    }
+    function bindRoomsHandlers() {
+      document.getElementById('btnBookRoom').onclick = () => {
+        const roomId = document.getElementById('roomId').value;
+        const dateIso = document.getElementById('roomDate').value;
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+        const purpose = document.getElementById('roomPurpose').value.trim();
+        if (!roomId || !dateIso || !startTime || !endTime) { showToast('Fill all fields', 'error'); return; }
+        if (normalizeTimeToMinutes(endTime) <= normalizeTimeToMinutes(startTime)) { showToast('End time must be after start', 'error'); return; }
+        if (hasRoomConflict(roomId, dateIso, startTime, endTime)) { showToast('Time conflict for selected room', 'error'); return; }
+        createRequest({
+          type: 'ConferenceRoom',
+          neededBy: dateIso,
+          missionId: null,
+          payload: { roomId, date: dateIso, startTime, endTime, purpose }
+        });
+        renderRoute();
+      };
+    }
+    function renderRoomBookingsTable() {
+      const state = seedIfEmpty();
+      const user = getCurrentUser();
+      const my = state.requests.filter(r => r.type === 'ConferenceRoom' && r.createdBy === user.id)
+        .sort((a,b) => (a.payload.date + a.payload.startTime).localeCompare(b.payload.date + b.payload.startTime));
+      if (my.length === 0) return `<p style="color: var(--wb-gray-700);">No bookings yet.</p>`;
+      return `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>Room</th><th>Date</th><th>Time</th><th>Purpose</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              ${my.map(b => {
+                const r = ROOMS.find(x => x.id === b.payload.roomId);
+                return `<tr>
+                  <td>${r?.name || b.payload.roomId}</td>
+                  <td>${formatDateHuman(b.payload.date)}</td>
+                  <td>${b.payload.startTime}–${b.payload.endTime}</td>
+                  <td>${b.payload.purpose || '—'}</td>
+                  <td>${renderStatusBadge(b.status)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ---- Manager: Missions ----
+    function renderMissionsPage() {
+      const year = new Date().getFullYear();
+      const byMonth = groupMissionsByMonth(year);
+      const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const totals = Array.from(byMonth.entries()).map(([m, arr]) => ({ monthIndex: m, count: arr.length }));
+      return `
+        <div class="card">
+          <h3>${year} Missions — Month by Month</h3>
+          <div class="summary-grid">
+            ${totals.map(t => `
+              <div class="summary-card" data-month="${t.monthIndex}">
+                <h4>${monthNames[t.monthIndex]}</h4>
+                <div class="count">${t.count}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <h3 id="monthListTitle">Select a month above</h3>
+          <div id="missionsList"></div>
+        </div>
+      `;
+    }
+    function bindMissionsHandlers() {
+      document.querySelectorAll('.summary-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-month'));
+          const year = new Date().getFullYear();
+          const byMonth = groupMissionsByMonth(year);
+          const list = byMonth.get(idx);
+          document.getElementById('monthListTitle').textContent = `Missions in ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][idx]} ${year}`;
+          document.getElementById('missionsList').innerHTML = renderMissionsTable(list);
+        });
+      });
+    }
+    function renderMissionsTable(list) {
+      if (!list || list.length === 0) return `<p style="color: var(--wb-gray-700);">No missions.</p>`;
+      return `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>Title</th><th>Country</th><th>Dates</th><th>Status</th><th>Members</th>
+            </tr></thead>
+            <tbody>
+              ${list.map(m => `<tr>
+                <td>${m.title}</td>
+                <td>${m.country}</td>
+                <td>${formatDateHuman(m.startDate)} — ${formatDateHuman(m.endDate)}</td>
+                <td>${m.status}</td>
+                <td>${(m.team||[]).length}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ---- Manager: ACS Directory ----
+    function renderAcsDirectoryPage(isAdmin) {
+      const user = getCurrentUser();
+      const acs = getAcsDirectory();
+      const options = acs.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+      return `
+        <div class="card">
+          <h3>ACS Directory ${isAdmin ? '<span style="color: var(--wb-blue-500); font-weight:700;">(Admin Mode)</span>' : ''}</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr>
+                <th>Name</th><th>Email</th><th>Backup</th><th>On Leave Today</th><th>Leave Windows</th>${user.role==='manager' ? '<th>Actions</th>' : ''}
+              </tr></thead>
+              <tbody>
+                ${acs.map(a => {
+                  const bak = findAcsById(a.backupAcsId);
+                  const onLeave = isAcsOnLeaveToday(a);
+                  return `<tr>
+                    <td>${a.name}</td>
+                    <td>${a.email}</td>
+                    <td>${bak?.name || '—'}</td>
+                    <td>${onLeave ? '<span class="badge badge-warning">On Leave</span>' : '<span class="badge badge-open">Available</span>'}</td>
+                    <td>${(a.leaveRanges||[]).map(r => `${formatDateHuman(r.startDate)}–${formatDateHuman(r.endDate)}`).join('<br/>') || '—'}</td>
+                    ${user.role==='manager' ? `<td>
+                      <button class="btn btn-sm" data-action="edit-backup" data-id="${a.id}">Set Backup</button>
+                      <button class="btn btn-sm btn-warning" data-action="add-leave" data-id="${a.id}">Add Leave</button>
+                    </td>` : ''}
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        ${user.role==='manager' ? `
+          <div class="card">
+            <h3>Set Leave / Coverage</h3>
+            <div class="form-grid">
+              <div class="col-4 form-group"><label>ACS</label><select id="adminAcsId">${options}</select></div>
+              <div class="col-3 form-group"><label>Leave Start</label><input id="adminLeaveStart" type="date" value="${todayStr()}" /></div>
+              <div class="col-3 form-group"><label>Leave End</label><input id="adminLeaveEnd" type="date" value="${plusDaysStr(5)}" /></div>
+              <div class="col-2 form-group"><label>Backup</label><select id="adminBackupId">${options}</select></div>
+              <div class="col-12 form-actions">
+                <button id="btnAdminSetBackup" class="btn btn-primary">Update Backup</button>
+                <button id="btnAdminAddLeave" class="btn btn-warning">Add Leave Window</button>
+              </div>
+            </div>
+            <p style="margin:8px 0 0; color: var(--wb-gray-700); font-size: 0.9rem;">New requests created by an ACS's clients will include both the ACS and the configured backup. Visibility remains strictly: creator, assigned ACS, backup ACS.</p>
+          </div>
+        ` : ''}
+      `;
+    }
+    function bindAcsDirectoryHandlers() {
+      document.querySelectorAll('button[data-action="edit-backup"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const acsId = btn.getAttribute('data-id');
+          const list = getAcsDirectory();
+          const chosen = prompt('Enter backup ACS ID:\n' + list.map(a => `${a.id} — ${a.name}`).join('\n'), findAcsById(acsId)?.backupAcsId || '');
+          if (chosen) setAcsBackup(acsId, chosen);
+          renderRoute();
+        });
+      });
+      document.querySelectorAll('button[data-action="add-leave"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const acsId = btn.getAttribute('data-id');
+          const start = prompt('Leave start (YYYY-MM-DD)', todayStr());
+          if (!start) return;
+          const end = prompt('Leave end (YYYY-MM-DD)', plusDaysStr(5));
+          if (!end) return;
+          setAcsLeave(acsId, start, end);
+          renderRoute();
+        });
+      });
+
+      const btnSetBackup = document.getElementById('btnAdminSetBackup');
+      const btnAddLeave = document.getElementById('btnAdminAddLeave');
+      if (btnSetBackup) btnSetBackup.onclick = () => {
+        const acsId = document.getElementById('adminAcsId').value;
+        const backupId = document.getElementById('adminBackupId').value;
+        setAcsBackup(acsId, backupId);
+        renderRoute();
+      };
+      if (btnAddLeave) btnAddLeave.onclick = () => {
+        const acsId = document.getElementById('adminAcsId').value;
+        const s = document.getElementById('adminLeaveStart').value;
+        const e = document.getElementById('adminLeaveEnd').value;
+        if (!acsId || !s || !e) { showToast('Fill all fields', 'error'); return; }
+        setAcsLeave(acsId, s, e);
+        renderRoute();
+      };
+    }
+
+    // ---- Events ----
+    window.addEventListener('hashchange', () => {
+      const user = getCurrentUser();
+      if (!user) { renderLogin(); return; }
+      renderRoute();
+    });
+
+    // ---- Bootstrap ----
+    seedIfEmpty();
+    renderApp();
+  </script>
+</body>
+</html>
